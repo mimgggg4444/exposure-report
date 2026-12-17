@@ -1,0 +1,4 @@
+# 한빛영어학원 robots.txt (샘플)
+User-agent: *
+Disallow: /admin/
+Sitemap: sitemap.xml

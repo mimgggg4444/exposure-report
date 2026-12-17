@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노출리포트 점검서</title>
+<style>
+  body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+       margin:0;padding:0;color:#1a1a1a;background:#f6f7f9;}
+  .wrap{max-width:980px;margin:0 auto;padding:16px;}
+  h1{font-size:22px;margin:8px 0;}
+  .banner{background:#fff3cd;border:1px solid #ffe08a;padding:10px 14px;border-radius:8px;
+           font-size:13px;margin:10px 0;}
+  .meta{background:#fff;border:1px solid #e3e6ea;border-radius:8px;padding:12px 14px;font-size:14px;}
+  .meta b{display:inline-block;min-width:92px;color:#555;}
+  .scorebox{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid #e3e6ea;
+             border-radius:8px;padding:14px;margin:12px 0;}
+  .score{font-size:40px;font-weight:700;}
+  .score small{font-size:14px;font-weight:400;color:#777;}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;margin-top:8px;}
+  th,td{border:1px solid #e3e6ea;padding:8px;vertical-align:top;text-align:left;}
+  th{background:#f0f2f5;position:sticky;top:0;}
+  td.ev b{font-family:ui-monospace,Menlo,monospace;}
+  .snip{color:#666;font-size:12px;}
+  tr.crit td:first-child{color:#b00020;font-weight:700;}
+  tr.high td:first-child{color:#d35400;font-weight:700;}
+  tr.mid  td:first-child{color:#9a7d0a;font-weight:700;}
+  tr.info td:first-child{color:#888;}
+  label{font-size:12px;white-space:nowrap;}
+  .foot{font-size:12px;color:#777;margin:16px 0;line-height:1.6;}
+  a{color:#1558d6;}
+  h2{font-size:17px;margin:26px 0 6px;}
+  .sub{font-size:13px;color:#666;margin:0 0 6px;}
+  .why{color:#8a6d00;}
+  td.st{font-weight:700;white-space:nowrap;}
+  td.ok{color:#1e7d32;} td.weak{color:#c0392b;} td.na{color:#888;} td.chk{color:#9a7d0a;}
+  #ledger input[type=text]{width:100%;box-sizing:border-box;font-size:12px;padding:3px;}
+  #ledger input[type=date]{font-size:12px;}
+  .btn{font-size:13px;padding:6px 12px;border:1px solid #1558d6;background:#fff;color:#1558d6;
+        border-radius:6px;cursor:pointer;margin:6px 6px 0 0;}
+  pre.draft{white-space:pre-wrap;background:#fff;border:1px solid #e3e6ea;border-radius:8px;
+             padding:12px 14px;font-size:13px;line-height:1.6;font-family:inherit;}
+</style></head>
+<body><div class="wrap">
+  <h1>공개면 개인정보 노출 점검서 <small style="font-size:13px;color:#888;">— 노출리포트</small></h1>
+  <div class="banner">
+    이 점검은 <b>운영자 동의</b> 아래 <b>지정한 자료</b>를 확인했습니다.
+    로그인·비밀번호·우회는 쓰지 않았고, 주민번호는 끝 두 자리만 표시합니다.
+    아래 점수는 <b>운영자 확인 항목의 우선순위</b>를 나타내는 참고값이며 과징금 고지나 법률 자문이 아닙니다.
+  </div>
+  <div class="meta">
+    <p><b>대상</b> 운영자 제공 로컬 사본</p><p>출처 링크가 생략된 자료는 실행 시 --sources로 표시한 자료 번호와 대조하세요.</p>
+    <p><b>점검일시</b> 2026-12-03 10:43</p>
+    <p><b>운영자 동의</b> 예</p>
+    <p><b>점검 범위</b> 확인한 HTML 13페이지 — 지정 범위 점검 완료
+       · 접근 제한 및 읽기 실패 자료는 점검 범위에서 제외</p>
+    <p><b>사이트맵·robots</b> 링크 없이 사이트맵에서만 찾은 페이지 1개 ·
+       robots.txt 금지 경로라 열지 않은 주소 1개</p>
+    <p><b>발견 후보</b> 항목 40건 · 파일 4건 (모두 '확인 전' 상태로 시작)</p>
+  </div>
+
+  <div class="scorebox">
+    <div class="score"><span id="scoreVal">0</span><small> / 100 점</small></div>
+    <div>
+      <div><b>점수는 '내려야 함'으로 고른 항목만 합산됩니다.</b></div>
+      <div style="font-size:13px;color:#666;">파일을 내리면 그 파일에서만 나온 항목은 점수와 대장에 한 번만 반영됩니다. 완료 표시는 조치 기록이며 공개 상태를 다시 확인해야 합니다.</div>
+      <div id="progress" style="font-size:12px;color:#888;margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <p><a href="#ledger-title">처리 대장</a> · <a href="#field-check">현장 체크리스트</a></p>
+  <table id="tbl">
+    <thead><tr>
+      <th>심각도</th><th>종류</th><th>증거(마스킹)·출처</th><th>조치 안내</th>
+      <th>관련 조문(가능성)</th><th>운영자 확인</th>
+    </tr></thead>
+    <tbody>
+        <tr class="crit" data-sev="34" data-id="f0" data-kind="명단/백업 파일"
+            data-ev="자료 14" data-src="자료 14">
+          <td>치명</td>
+          <td>명단/백업 파일</td>
+          <td class="ev"><a href="../sample_site/backup.sql" target="_blank" rel="noopener">자료 14 · backup.sql</a></td>
+          <td>파일 내용에서 확인할 개인정보 후보를 발견<br><b>조치:</b> 실제 공개 여부와 내용을 확인하고 필요하면 게시 위치를 변경하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치)</td>
+          <td><label><input type="radio" name="f0" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="f0" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="f0" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="f0" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="crit" data-sev="34" data-id="f1" data-kind="명단/백업 파일"
+            data-ev="자료 15" data-src="자료 15">
+          <td>치명</td>
+          <td>명단/백업 파일</td>
+          <td class="ev"><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>파일 내용에서 확인할 개인정보 후보를 발견<br><b>조치:</b> 실제 공개 여부와 내용을 확인하고 필요하면 게시 위치를 변경하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치)</td>
+          <td><label><input type="radio" name="f1" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="f1" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="f1" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="f1" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="crit" data-sev="34" data-id="f2" data-kind="명단/백업 파일"
+            data-ev="자료 16" data-src="자료 16">
+          <td>치명</td>
+          <td>명단/백업 파일</td>
+          <td class="ev"><a href="../sample_site/backup_members.csv" target="_blank" rel="noopener">자료 16 · backup_members.csv</a></td>
+          <td>파일 내용에서 확인할 개인정보 후보를 발견<br><b>조치:</b> 실제 공개 여부와 내용을 확인하고 필요하면 게시 위치를 변경하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치)</td>
+          <td><label><input type="radio" name="f2" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="f2" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="f2" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="f2" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="crit" data-sev="34" data-id="f3" data-kind="명단/백업 파일"
+            data-ev="자료 17" data-src="자료 17">
+          <td>치명</td>
+          <td>명단/백업 파일</td>
+          <td class="ev"><a href="../sample_site/attendance_2026.xlsx" target="_blank" rel="noopener">자료 17 · attendance_2026.xlsx</a></td>
+          <td>파일 내용에서 확인할 개인정보 후보를 발견<br><b>조치:</b> 실제 공개 여부와 내용을 확인하고 필요하면 게시 위치를 변경하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치)</td>
+          <td><label><input type="radio" name="f3" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="f3" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="f3" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="f3" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="crit" data-sev="34" data-id="c0"
+            data-kind="주민등록번호" data-ev="******-*****53"
+            data-src="자료 12, 자료 15">
+          <td>치명</td>
+          <td>주민등록번호<br><small>게시판 이용자</small></td>
+          <td class="ev"><b>******-*****53</b><br><small class="why">생년월일·체크섬 통과</small><br><a href="../sample_site/post_3.html" target="_blank" rel="noopener">자료 12 · post_3.html</a><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>원본에서 실제 주민번호와 공개 여부를 확인하세요. 공개할 근거가 없으면 비공개 조치하세요.</td>
+          <td>개인정보 보호법 제24조의2(주민등록번호 처리 제한), 제34조(유출 통지·신고)</td>
+          <td><label><input type="radio" name="c0" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c0" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c0" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c0" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="crit" data-sev="34" data-id="c1"
+            data-kind="주민등록번호" data-ev="******-*****60"
+            data-src="자료 14">
+          <td>치명</td>
+          <td>주민등록번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>******-*****60</b><br><small class="why">&#x27;주민번호&#x27; 문맥 + 실제 날짜(체크섬 불일치)</small><br><a href="../sample_site/backup.sql" target="_blank" rel="noopener">자료 14 · backup.sql</a></td>
+          <td>원본에서 실제 주민번호와 공개 여부를 확인하세요. 공개할 근거가 없으면 비공개 조치하세요.</td>
+          <td>개인정보 보호법 제24조의2(주민등록번호 처리 제한), 제34조(유출 통지·신고)</td>
+          <td><label><input type="radio" name="c1" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c1" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c1" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c1" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="crit" data-sev="34" data-id="c2"
+            data-kind="주민등록번호" data-ev="******-*****57"
+            data-src="자료 14, 자료 15">
+          <td>치명</td>
+          <td>주민등록번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>******-*****57</b><br><small class="why">생년월일·체크섬 통과</small><br><a href="../sample_site/backup.sql" target="_blank" rel="noopener">자료 14 · backup.sql</a><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>원본에서 실제 주민번호와 공개 여부를 확인하세요. 공개할 근거가 없으면 비공개 조치하세요.</td>
+          <td>개인정보 보호법 제24조의2(주민등록번호 처리 제한), 제34조(유출 통지·신고)</td>
+          <td><label><input type="radio" name="c2" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c2" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c2" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c2" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="crit" data-sev="34" data-id="c3"
+            data-kind="주민등록번호" data-ev="******-*****51"
+            data-src="자료 15, 자료 17">
+          <td>치명</td>
+          <td>주민등록번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>******-*****51</b><br><small class="why">생년월일·체크섬 통과</small><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a><br><a href="../sample_site/attendance_2026.xlsx" target="_blank" rel="noopener">자료 17 · attendance_2026.xlsx</a></td>
+          <td>원본에서 실제 주민번호와 공개 여부를 확인하세요. 공개할 근거가 없으면 비공개 조치하세요.</td>
+          <td>개인정보 보호법 제24조의2(주민등록번호 처리 제한), 제34조(유출 통지·신고)</td>
+          <td><label><input type="radio" name="c3" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c3" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c3" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c3" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="crit" data-sev="34" data-id="c4"
+            data-kind="주민등록번호" data-ev="******-*****59"
+            data-src="자료 15">
+          <td>치명</td>
+          <td>주민등록번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>******-*****59</b><br><small class="why">생년월일·체크섬 통과</small><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>원본에서 실제 주민번호와 공개 여부를 확인하세요. 공개할 근거가 없으면 비공개 조치하세요.</td>
+          <td>개인정보 보호법 제24조의2(주민등록번호 처리 제한), 제34조(유출 통지·신고)</td>
+          <td><label><input type="radio" name="c4" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c4" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c4" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c4" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="crit" data-sev="34" data-id="c5"
+            data-kind="주민등록번호" data-ev="******-*****60"
+            data-src="자료 15">
+          <td>치명</td>
+          <td>주민등록번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>******-*****60</b><br><small class="why">출생일 기준 참고 후보 · 실제 번호 부여일은 확인 필요</small><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>원본에서 실제 주민번호와 공개 여부를 확인하세요. 공개할 근거가 없으면 비공개 조치하세요.</td>
+          <td>개인정보 보호법 제24조의2(주민등록번호 처리 제한), 제34조(유출 통지·신고)</td>
+          <td><label><input type="radio" name="c5" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c5" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c5" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c5" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="crit" data-sev="34" data-id="c6"
+            data-kind="주민등록번호" data-ev="******-*****17"
+            data-src="자료 17">
+          <td>치명</td>
+          <td>주민등록번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>******-*****17</b><br><small class="why">출생일 기준 참고 후보 · 실제 번호 부여일은 확인 필요</small><br><a href="../sample_site/attendance_2026.xlsx" target="_blank" rel="noopener">자료 17 · attendance_2026.xlsx</a></td>
+          <td>원본에서 실제 주민번호와 공개 여부를 확인하세요. 공개할 근거가 없으면 비공개 조치하세요.</td>
+          <td>개인정보 보호법 제24조의2(주민등록번호 처리 제한), 제34조(유출 통지·신고)</td>
+          <td><label><input type="radio" name="c6" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c6" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c6" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c6" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c7"
+            data-kind="휴대전화번호" data-ev="010-****-1234"
+            data-src="자료 04">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>게시판 이용자</small></td>
+          <td class="ev"><b>010-****-1234</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/event_2025.html" target="_blank" rel="noopener">자료 04 · event_2025.html</a></td>
+          <td>게시판 이용자 연락처로 추정됩니다. 원본을 확인하세요. 해당 글/댓글을 가리거나 번호만 지우세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c7" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c7" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c7" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c7" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c8"
+            data-kind="휴대전화번호" data-ev="010-****-1357"
+            data-src="자료 04">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>게시판 이용자</small></td>
+          <td class="ev"><b>010-****-1357</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/event_2025.html" target="_blank" rel="noopener">자료 04 · event_2025.html</a></td>
+          <td>게시판 이용자 연락처로 추정됩니다. 원본을 확인하세요. 해당 글/댓글을 가리거나 번호만 지우세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c8" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c8" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c8" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c8" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c9"
+            data-kind="휴대전화번호" data-ev="010-****-6060"
+            data-src="자료 09">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>게시판 이용자</small></td>
+          <td class="ev"><b>010-****-6060</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/notice_3.html" target="_blank" rel="noopener">자료 09 · notice_3.html</a></td>
+          <td>게시판 이용자 연락처로 추정됩니다. 원본을 확인하세요. 해당 글/댓글을 가리거나 번호만 지우세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c9" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c9" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c9" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c9" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c10"
+            data-kind="휴대전화번호" data-ev="010-****-6789"
+            data-src="자료 10">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>게시판 이용자</small></td>
+          <td class="ev"><b>010-****-6789</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/post_1.html" target="_blank" rel="noopener">자료 10 · post_1.html</a></td>
+          <td>게시판 이용자 연락처로 추정됩니다. 원본을 확인하세요. 해당 글/댓글을 가리거나 번호만 지우세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c10" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c10" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c10" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c10" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c11"
+            data-kind="휴대전화번호" data-ev="010-****-7890"
+            data-src="자료 10">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>게시판 이용자</small></td>
+          <td class="ev"><b>010-****-7890</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/post_1.html" target="_blank" rel="noopener">자료 10 · post_1.html</a></td>
+          <td>게시판 이용자 연락처로 추정됩니다. 원본을 확인하세요. 해당 글/댓글을 가리거나 번호만 지우세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c11" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c11" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c11" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c11" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c12"
+            data-kind="휴대전화번호" data-ev="010-****-4321"
+            data-src="자료 12, 자료 15">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>게시판 이용자</small></td>
+          <td class="ev"><b>010-****-4321</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/post_3.html" target="_blank" rel="noopener">자료 12 · post_3.html</a><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>게시판 이용자 연락처로 추정됩니다. 원본을 확인하세요. 해당 글/댓글을 가리거나 번호만 지우세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c12" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c12" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c12" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c12" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c13"
+            data-kind="휴대전화번호" data-ev="010-****-4040"
+            data-src="자료 14">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>010-****-4040</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/backup.sql" target="_blank" rel="noopener">자료 14 · backup.sql</a></td>
+          <td>제공된 명단 파일의 휴대전화 후보입니다. 공개된 사본이 있는지 확인하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c13" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c13" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c13" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c13" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c14"
+            data-kind="휴대전화번호" data-ev="010-****-8080"
+            data-src="자료 14">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>010-****-8080</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/backup.sql" target="_blank" rel="noopener">자료 14 · backup.sql</a></td>
+          <td>제공된 명단 파일의 휴대전화 후보입니다. 공개된 사본이 있는지 확인하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c14" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c14" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c14" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c14" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c15"
+            data-kind="휴대전화번호" data-ev="010-****-4455"
+            data-src="자료 15">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>010-****-4455</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>제공된 명단 파일의 휴대전화 후보입니다. 공개된 사본이 있는지 확인하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c15" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c15" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c15" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c15" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c16"
+            data-kind="휴대전화번호" data-ev="010-****-7788"
+            data-src="자료 15">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>010-****-7788</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>제공된 명단 파일의 휴대전화 후보입니다. 공개된 사본이 있는지 확인하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c16" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c16" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c16" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c16" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c17"
+            data-kind="휴대전화번호" data-ev="010-****-8899"
+            data-src="자료 15">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>010-****-8899</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>제공된 명단 파일의 휴대전화 후보입니다. 공개된 사본이 있는지 확인하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c17" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c17" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c17" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c17" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c18"
+            data-kind="휴대전화번호" data-ev="010-****-6767"
+            data-src="자료 15">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>010-****-6767</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>제공된 명단 파일의 휴대전화 후보입니다. 공개된 사본이 있는지 확인하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c18" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c18" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c18" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c18" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c19"
+            data-kind="휴대전화번호" data-ev="010-****-3434"
+            data-src="자료 16">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>010-****-3434</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/backup_members.csv" target="_blank" rel="noopener">자료 16 · backup_members.csv</a></td>
+          <td>제공된 명단 파일의 휴대전화 후보입니다. 공개된 사본이 있는지 확인하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c19" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c19" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c19" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c19" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c20"
+            data-kind="휴대전화번호" data-ev="010-****-7878"
+            data-src="자료 16">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>010-****-7878</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/backup_members.csv" target="_blank" rel="noopener">자료 16 · backup_members.csv</a></td>
+          <td>제공된 명단 파일의 휴대전화 후보입니다. 공개된 사본이 있는지 확인하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c20" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c20" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c20" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c20" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c21"
+            data-kind="휴대전화번호" data-ev="010-****-1212"
+            data-src="자료 16">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>010-****-1212</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/backup_members.csv" target="_blank" rel="noopener">자료 16 · backup_members.csv</a></td>
+          <td>제공된 명단 파일의 휴대전화 후보입니다. 공개된 사본이 있는지 확인하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c21" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c21" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c21" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c21" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c22"
+            data-kind="휴대전화번호" data-ev="010-****-2468"
+            data-src="자료 17">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>010-****-2468</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/attendance_2026.xlsx" target="_blank" rel="noopener">자료 17 · attendance_2026.xlsx</a></td>
+          <td>제공된 명단 파일의 휴대전화 후보입니다. 공개된 사본이 있는지 확인하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c22" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c22" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c22" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c22" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="high" data-sev="16" data-id="c23"
+            data-kind="휴대전화번호" data-ev="010-****-9753"
+            data-src="자료 17">
+          <td>높음</td>
+          <td>휴대전화번호<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>010-****-9753</b><br><small class="why">01X 휴대전화</small><br><a href="../sample_site/attendance_2026.xlsx" target="_blank" rel="noopener">자료 17 · attendance_2026.xlsx</a></td>
+          <td>제공된 명단 파일의 휴대전화 후보입니다. 공개된 사본이 있는지 확인하세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c23" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c23" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c23" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c23" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="mid" data-sev="8" data-id="c24"
+            data-kind="사업자등록번호" data-ev="22******17"
+            data-src="자료 01">
+          <td>중간</td>
+          <td>사업자등록번호<br><small>운영자</small></td>
+          <td class="ev"><b>22******17</b><br><small class="why">사업자번호 체크섬 통과</small><br><a href="../sample_site/index.html" target="_blank" rel="noopener">자료 01 · index.html</a></td>
+          <td>사업자등록번호입니다. 보통 공개해도 되지만, 의도치 않은 위치면 확인하세요.</td>
+          <td>개인정보 보호법 제30조(처리방침) 참고</td>
+          <td><label><input type="radio" name="c24" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c24" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c24" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c24" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="mid" data-sev="8" data-id="c25"
+            data-kind="주소" data-ev="서울 강남구 역**"
+            data-src="자료 15">
+          <td>중간</td>
+          <td>주소<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>서울 강남구 역**</b><br><small class="why">시·도 + 시·군·구 + 동·로·길 주소</small><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>주소로 보입니다. 명단·글에서 주소를 지우거나 해당 글/파일을 내리세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c25" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c25" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c25" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c25" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="mid" data-sev="8" data-id="c26"
+            data-kind="주소" data-ev="서울 강남구 대**"
+            data-src="자료 15">
+          <td>중간</td>
+          <td>주소<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>서울 강남구 대**</b><br><small class="why">시·도 + 시·군·구 + 동·로·길 주소</small><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>주소로 보입니다. 명단·글에서 주소를 지우거나 해당 글/파일을 내리세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c26" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c26" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c26" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c26" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="mid" data-sev="8" data-id="c27"
+            data-kind="주소" data-ev="서울 서초구 방**"
+            data-src="자료 15">
+          <td>중간</td>
+          <td>주소<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>서울 서초구 방**</b><br><small class="why">시·도 + 시·군·구 + 동·로·길 주소</small><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>주소로 보입니다. 명단·글에서 주소를 지우거나 해당 글/파일을 내리세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c27" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c27" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c27" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c27" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="mid" data-sev="8" data-id="c28"
+            data-kind="주소" data-ev="서울 강남구 삼**"
+            data-src="자료 15">
+          <td>중간</td>
+          <td>주소<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>서울 강남구 삼**</b><br><small class="why">시·도 + 시·군·구 + 동·로·길 주소</small><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>주소로 보입니다. 명단·글에서 주소를 지우거나 해당 글/파일을 내리세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c28" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c28" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c28" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c28" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="mid" data-sev="8" data-id="c29"
+            data-kind="주소" data-ev="서울 강남구 도**"
+            data-src="자료 15">
+          <td>중간</td>
+          <td>주소<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>서울 강남구 도**</b><br><small class="why">시·도 + 시·군·구 + 동·로·길 주소</small><br><a href="../sample_site/roster_2026.csv" target="_blank" rel="noopener">자료 15 · roster_2026.csv</a></td>
+          <td>주소로 보입니다. 명단·글에서 주소를 지우거나 해당 글/파일을 내리세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c29" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c29" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c29" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c29" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="mid" data-sev="8" data-id="c30"
+            data-kind="주소" data-ev="서울 강남구 개**"
+            data-src="자료 17">
+          <td>중간</td>
+          <td>주소<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>서울 강남구 개**</b><br><small class="why">시·도 + 시·군·구 + 동·로·길 주소</small><br><a href="../sample_site/attendance_2026.xlsx" target="_blank" rel="noopener">자료 17 · attendance_2026.xlsx</a></td>
+          <td>주소로 보입니다. 명단·글에서 주소를 지우거나 해당 글/파일을 내리세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c30" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c30" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c30" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c30" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="mid" data-sev="8" data-id="c31"
+            data-kind="주소" data-ev="서울 서초구 반**"
+            data-src="자료 17">
+          <td>중간</td>
+          <td>주소<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>서울 서초구 반**</b><br><small class="why">시·도 + 시·군·구 + 동·로·길 주소</small><br><a href="../sample_site/attendance_2026.xlsx" target="_blank" rel="noopener">자료 17 · attendance_2026.xlsx</a></td>
+          <td>주소로 보입니다. 명단·글에서 주소를 지우거나 해당 글/파일을 내리세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c31" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c31" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c31" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c31" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="info" data-sev="0" data-id="c32"
+            data-kind="주소" data-ev="서울특별시 강남구 테**"
+            data-src="자료 01">
+          <td>참고</td>
+          <td>주소<br><small>운영자</small></td>
+          <td class="ev"><b>서울특별시 강남구 테**</b><br><small class="why">시·도 + 시·군·구 + 동·로·길 주소</small><br><a href="../sample_site/index.html" target="_blank" rel="noopener">자료 01 · index.html</a></td>
+          <td>학원 소재지 주소로 보입니다. 공개가 정상이면 &#x27;우리 정보&#x27;로 두세요.</td>
+          <td>개인정보 보호법 제29조(안전조치), 제34조(유출 통지)</td>
+          <td><label><input type="radio" name="c32" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c32" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c32" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c32" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="info" data-sev="0" data-id="c33"
+            data-kind="대표/고객센터 번호" data-ev="1588-****"
+            data-src="자료 01, 자료 02, 자료 07, 자료 11">
+          <td>참고</td>
+          <td>대표/고객센터 번호<br><small>운영자</small></td>
+          <td class="ev"><b>1588-****</b><br><small class="why">대표/고객센터 번호</small><br><a href="../sample_site/index.html" target="_blank" rel="noopener">자료 01 · index.html</a><br><a href="../sample_site/notice.html" target="_blank" rel="noopener">자료 02 · notice.html</a><br><a href="../sample_site/notice_1.html" target="_blank" rel="noopener">자료 07 · notice_1.html</a><br><a href="../sample_site/post_2.html" target="_blank" rel="noopener">자료 11 · post_2.html</a></td>
+          <td>대표/고객센터 번호로 보입니다. 공개가 정상이면 &#x27;우리 정보&#x27;로 두세요.</td>
+          <td>개인정보 보호법 제30조(처리방침) 참고</td>
+          <td><label><input type="radio" name="c33" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c33" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c33" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c33" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="info" data-sev="0" data-id="c34"
+            data-kind="대표/고객센터 번호" data-ev="080-****-1004"
+            data-src="자료 01, 자료 08">
+          <td>참고</td>
+          <td>대표/고객센터 번호<br><small>운영자</small></td>
+          <td class="ev"><b>080-****-1004</b><br><small class="why">대표/고객센터 번호</small><br><a href="../sample_site/index.html" target="_blank" rel="noopener">자료 01 · index.html</a><br><a href="../sample_site/notice_2.html" target="_blank" rel="noopener">자료 08 · notice_2.html</a></td>
+          <td>대표/고객센터 번호로 보입니다. 공개가 정상이면 &#x27;우리 정보&#x27;로 두세요.</td>
+          <td>개인정보 보호법 제30조(처리방침) 참고</td>
+          <td><label><input type="radio" name="c34" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c34" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c34" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c34" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="info" data-sev="0" data-id="c35"
+            data-kind="이메일 주소" data-ev="of***@hanbit-academy.example"
+            data-src="자료 01">
+          <td>참고</td>
+          <td>이메일 주소<br><small>운영자</small></td>
+          <td class="ev"><b>of***@hanbit-academy.example</b><br><small class="why">이메일 패턴</small><br><a href="../sample_site/index.html" target="_blank" rel="noopener">자료 01 · index.html</a></td>
+          <td>이메일 주소입니다. 운영자 대표주소면 정상, 개인 주소면 확인하세요.</td>
+          <td>개인정보 보호법 제30조(처리방침) 참고</td>
+          <td><label><input type="radio" name="c35" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c35" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c35" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c35" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="info" data-sev="0" data-id="c36"
+            data-kind="대표/고객센터 번호" data-ev="02-***-8900"
+            data-src="자료 07, 자료 13">
+          <td>참고</td>
+          <td>대표/고객센터 번호<br><small>운영자</small></td>
+          <td class="ev"><b>02-***-8900</b><br><small class="why">대표/고객센터 번호</small><br><a href="../sample_site/notice_1.html" target="_blank" rel="noopener">자료 07 · notice_1.html</a><br><a href="../sample_site/syllabus.html" target="_blank" rel="noopener">자료 13 · syllabus.html</a></td>
+          <td>대표/고객센터 번호로 보입니다. 공개가 정상이면 &#x27;우리 정보&#x27;로 두세요.</td>
+          <td>개인정보 보호법 제30조(처리방침) 참고</td>
+          <td><label><input type="radio" name="c36" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c36" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c36" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c36" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="info" data-sev="0" data-id="c37"
+            data-kind="이메일 주소" data-ev="wo***@example.com"
+            data-src="자료 16">
+          <td>참고</td>
+          <td>이메일 주소<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>wo***@example.com</b><br><small class="why">이메일 패턴</small><br><a href="../sample_site/backup_members.csv" target="_blank" rel="noopener">자료 16 · backup_members.csv</a></td>
+          <td>이메일 주소입니다. 운영자 대표주소면 정상, 개인 주소면 확인하세요.</td>
+          <td>개인정보 보호법 제30조(처리방침) 참고</td>
+          <td><label><input type="radio" name="c37" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c37" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c37" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c37" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="info" data-sev="0" data-id="c38"
+            data-kind="이메일 주소" data-ev="so***@example.com"
+            data-src="자료 16">
+          <td>참고</td>
+          <td>이메일 주소<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>so***@example.com</b><br><small class="why">이메일 패턴</small><br><a href="../sample_site/backup_members.csv" target="_blank" rel="noopener">자료 16 · backup_members.csv</a></td>
+          <td>이메일 주소입니다. 운영자 대표주소면 정상, 개인 주소면 확인하세요.</td>
+          <td>개인정보 보호법 제30조(처리방침) 참고</td>
+          <td><label><input type="radio" name="c38" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c38" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c38" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c38" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr>
+        <tr class="info" data-sev="0" data-id="c39"
+            data-kind="이메일 주소" data-ev="go***@example.com"
+            data-src="자료 16">
+          <td>참고</td>
+          <td>이메일 주소<br><small>명단 파일 내부</small></td>
+          <td class="ev"><b>go***@example.com</b><br><small class="why">이메일 패턴</small><br><a href="../sample_site/backup_members.csv" target="_blank" rel="noopener">자료 16 · backup_members.csv</a></td>
+          <td>이메일 주소입니다. 운영자 대표주소면 정상, 개인 주소면 확인하세요.</td>
+          <td>개인정보 보호법 제30조(처리방침) 참고</td>
+          <td><label><input type="radio" name="c39" value="0" checked onchange="recalc()"> 확인 전</label><br><label><input type="radio" name="c39" value="take" onchange="recalc()"> 내려야 함</label><br><label><input type="radio" name="c39" value="ok" onchange="recalc()"> 우리 정보</label><br><label><input type="radio" name="c39" value="fp" onchange="recalc()"> 오탐</label></td>
+        </tr></tbody>
+  </table>
+
+  <details><summary>사이트 점검·처리방침 참고자료</summary><h2>사이트 점검 (참고 항목 · 점수 미반영) — 미흡 2건</h2>
+  <p class="sub">처리방침·개인정보 수집 서식·전송 구간 암호화를 확인했습니다. 고칠 목록으로만 씁니다.</p>
+  <table>
+    <thead><tr><th>항목</th><th>판정</th><th>내용</th><th>관련 조문(가능성)</th></tr></thead>
+    <tbody><tr><td>개인정보 처리방침</td><td class='st weak'>미흡</td><td>다음 항목이 본문에서 보이지 않음: 보유·이용 기간, 파기 절차·방법, 개인정보 보호책임자, 정보주체 권리·행사 방법<br><a href="../sample_site/privacy.html" target="_blank" rel="noopener">자료 06 · privacy.html</a></td><td>개인정보 보호법 제30조(개인정보 처리방침의 수립 및 공개)</td></tr><tr><td>개인정보 수집 서식</td><td class='st weak'>미흡</td><td>이름·연락처 입력란이 있는 공개 서식 — 수집·이용 동의 안내가 없음, GET 전송이라 입력값이 주소창·서버 기록에 남음<br><a href="../sample_site/board.html" target="_blank" rel="noopener">자료 03 · board.html</a></td><td>개인정보 보호법 제15조(수집·이용), 제22조(동의를 받는 방법)</td></tr><tr><td>전송 구간 암호화(HTTPS·HSTS)</td><td class='st na'>해당 없음</td><td>로컬 샘플(file://) 점검이라 판단하지 않음</td><td>개인정보 보호법 제29조(안전조치) 참고</td></tr></tbody>
+  </table>
+
+  </details><h2 id="ledger-title">처리 대장</h2>
+  <p class="sub">위 표에서 선택한 조치가 모입니다. 조치 내용·담당 역할·날짜를 적고
+     CSV로 내려받아 보관하세요. 입력 내용은 이 탭에 임시 저장됩니다.</p>
+  <table id="ledger">
+    <thead><tr><th>번호</th><th>종류</th><th>증거(마스킹)</th><th>출처</th>
+      <th>조치 내용</th><th>담당</th><th>조치일</th><th>완료</th></tr></thead>
+    <tbody><tr class="empty"><td colspan="8">아직 '내려야 함'으로 고른 항목이 없습니다.</td></tr></tbody>
+  </table>
+  <button class="btn" type="button" onclick="downloadLedger()">처리 대장 CSV 내려받기</button>
+
+  <details><summary>학원용 개인정보 처리방침 초안</summary><h2>개인정보 처리방침 초안</h2>
+  <p class="sub">점검 결과로 만든 참고 문안입니다. 【 】 칸을 채우고 게시 전에 작성지침과 대조하세요.</p>
+  <pre class="draft" id="draft">【기관명】 개인정보 처리방침 작성용 메모
+
+점검한 서식의 입력 항목 · 이름, 연락처
+운영자가 확인할 처리 목적 · 【실제 목적】
+수집 근거와 보유 기간 · 【근거, 기간, 기산점】
+파기 방법 · 【종이 및 전자 자료의 실제 처리 절차】
+제공·위탁 · 【해당 여부, 상대 기관과 업무】
+권리 행사 및 문의 · 【접수 방법, 담당 역할, 업무 연락처】
+보호 조치와 시행일 · 【실제 운영 중인 조치, 시행일】
+
+공개할 문안은 기관의 실제 처리 내역과 개인정보보호위원회 작성지침을 대조해 작성하세요.</pre>
+  <button class="btn" type="button" onclick="copyDraft()">초안 복사</button>
+
+  </details><div class="foot" id="field-check">
+    <p><b>현장 체크리스트(자동 도구가 못 보는 범위)</b></p>
+    <p><a href="#ledger-title">처리 대장으로 이동</a></p>
+    <label><input type="checkbox" class="field-task"> 운영자가 로그인 뒤에 보이는 명단의 공개 범위를 확인했다.</label><br>
+    <label><input type="checkbox" class="field-task"> 이미지 명단과 동적으로 표시되는 게시글을 직접 확인했다.</label><br>
+    <label><input type="checkbox" class="field-task"> 조치한 원본을 다시 열어 공개 상태를 확인하고 처리 대장을 보관했다.</label>
+    <p>본 점검서는 이 기기 세션에서 생성되었으며, 자동 생성 칸에는 가린 증거와 자료 번호를 저장합니다. 자유 메모에는 원문 개인정보를 적지 마세요.</p>
+  </div>
+</div>
+
+<script>
+var KEY = "noout:614429c341924ce48d4524884d30c3f5";
+function load(){ try{ return JSON.parse(sessionStorage.getItem(KEY) || '{}'); }catch(e){ return {}; } }
+function save(st){ try{ sessionStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+var state = load();  // { radio: {id: value}, ledger: {id: {act, who, day, done}} }
+state.radio = state.radio || {}; state.ledger = state.ledger || {};
+
+// '내려야 함'으로 고른 항목의 data-sev 합(최대 100)
+function recalc(){
+  var rows = document.querySelectorAll('#tbl tbody tr');
+  var total = 0, taken = 0, decided = 0, picked = [];
+  var files = new Set();
+  Array.prototype.forEach.call(rows,function(tr){
+    var choice = tr.querySelector('input[type=radio]:checked');
+    if(tr.dataset.id.charAt(0) === 'f' && choice && choice.value === 'take') files.add(tr.dataset.src);
+  });
+  Array.prototype.forEach.call(rows,function(tr){
+    var sel = tr.querySelector('input[type=radio]:checked');
+    if(!sel) return;
+    state.radio[tr.dataset.id] = sel.value;
+    if(sel.value !== '0') decided++;
+    if(sel.value === 'take'){
+      taken++;
+      var covered = tr.dataset.id.charAt(0) === 'c' && tr.dataset.src.split(', ').every(function(s){ return files.has(s); });
+      if(!covered){ total += Number(tr.dataset.sev); picked.push(tr); }
+    }
+  });
+  if(total>100) total=100;
+  document.getElementById('scoreVal').textContent = total;
+  document.getElementById('progress').textContent =
+    '확인 완료 ' + decided + '/' + rows.length + ' · 내려야 함 ' + taken + '건 · 처리 대장 ' + picked.length + '건';
+  drawLedger(picked);
+  save(state);
+}
+
+function esc(s){ var d=document.createElement('div'); d.textContent=s==null?'':s; return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+function drawLedger(picked){
+  var body = document.querySelector('#ledger tbody');
+  if(!picked.length){ body.innerHTML = '<tr class="empty"><td colspan="8">아직 &#39;내려야 함&#39;으로 고른 항목이 없습니다.</td></tr>'; return; }
+  body.innerHTML = picked.map(function(tr, i){
+    var id = tr.dataset.id, v = state.ledger[id] || {};
+    var src = tr.dataset.src || '';
+    return '<tr data-id="'+id+'"><td>'+(i+1)+'</td><td>'+esc(tr.dataset.kind)+'</td><td>'+esc(tr.dataset.ev)+'</td>'+
+      '<td>'+esc(src)+'</td>'+
+      '<td><input type="text" data-f="act" value="'+esc(v.act)+'" placeholder="예) 글 비공개 전환"></td>'+
+      '<td><input type="text" data-f="who" value="'+esc(v.who)+'" placeholder="담당"></td>'+
+      '<td><input type="date" data-f="day" value="'+esc(v.day)+'"></td>'+
+      '<td><input type="checkbox" data-f="done"'+(v.done?' checked':'')+'></td></tr>';
+  }).join('');
+}
+
+document.addEventListener('input', function(e){
+  var tr = e.target.parentNode; while(tr && tr.tagName !== 'TR') tr = tr.parentNode;
+  if(!tr || !tr.dataset || !tr.dataset.id || !e.target.dataset.f) return;
+  var v = state.ledger[tr.dataset.id] = state.ledger[tr.dataset.id] || {};
+  v[e.target.dataset.f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  save(state);
+});
+
+function csvCell(s){ s = s==null?'':String(s); if (/^\s*[=+@-]/.test(s)) s="'"+s; return /[",\r\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+function ledgerCsv(){
+  var lines = [['번호','종류','증거(마스킹)','출처','조치 내용','담당','조치일','완료']];
+  Array.prototype.forEach.call(document.querySelectorAll('#ledger tr[data-id]'),function(tr, i){
+    var src = document.querySelector('#tbl tr[data-id="'+tr.dataset.id+'"]');
+    var v = state.ledger[tr.dataset.id] || {};
+    lines.push([i+1, src.dataset.kind, src.dataset.ev, src.dataset.src, v.act, v.who, v.day, v.done?'완료':'']);
+  });
+  return '\ufeff' + lines.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
+}
+function downloadLedger(){
+  var csv = ledgerCsv();
+  var blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  if(navigator.msSaveOrOpenBlob){ navigator.msSaveOrOpenBlob(blob, '처리대장.csv'); return; }
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '처리대장.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); window.setTimeout(function(){ URL.revokeObjectURL(a.href); },1500);
+}
+
+function copyDraft(){
+  var t = document.getElementById('draft').textContent;
+  if(navigator.clipboard) navigator.clipboard.writeText(t);
+  else if(window.clipboardData) window.clipboardData.setData("Text", t);
+}
+
+var fieldTasks = document.querySelectorAll('.field-task');
+Array.prototype.forEach.call(fieldTasks, function(el,i){
+  el.checked = Boolean((state.field || {})[i]);
+  el.addEventListener('change',function(){
+    state.field = state.field || {};
+    state.field[i] = el.checked;
+    save(state);
+  });
+});
+
+// 저장된 선택 복원
+Object.keys(state.radio).forEach(function(id){
+  var r = document.querySelector('input[name="'+id+'"][value="'+state.radio[id]+'"]');
+  if(r) r.checked = true;
+});
+recalc();
+</script>
+</body></html>

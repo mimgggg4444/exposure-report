@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 샘플: file:// 점검용으로 상대 주소를 쓴다. 실제 사이트는 절대 주소. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>index.html</loc></url>
+  <url><loc>notice.html</loc></url>
+  <url><loc>board.html</loc></url>
+  <url><loc>event_2025.html</loc></url>
+  <url><loc>admin/index.html</loc></url>
+  <url><loc>backup.sql</loc></url>
+</urlset>
